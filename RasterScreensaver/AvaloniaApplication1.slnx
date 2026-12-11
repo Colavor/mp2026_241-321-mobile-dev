@@ -1,0 +1,4 @@
+<Solution>
+  <Project Path="AvaloniaApplication1/AvaloniaApplication1.csproj" />
+  <Project Path="Slideshow/Slideshow.csproj" />
+</Solution>

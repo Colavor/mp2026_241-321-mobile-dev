@@ -1,0 +1,7 @@
+**/bin/
+**/obj/
+.vs/
+.build/
+.packages/
+*.user
+.template-backup/

@@ -1,0 +1,13 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "RasterScreensaver",
+      "type": "dotnet",
+      "request": "launch",
+      "projectPath": "${workspaceFolder}/AvaloniaApplication1/AvaloniaApplication1.csproj"
+    }
+  ]
+}
+
+

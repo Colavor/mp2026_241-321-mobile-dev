@@ -1,0 +1,7 @@
+{
+  "folderPath": "DemoImages",
+  "intervalSeconds": 3,
+  "transition": "Wipe",
+  "mode": "Demonstration",
+  "currentImage": "02-sunset.jpg"
+}

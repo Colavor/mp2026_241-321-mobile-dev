@@ -1,0 +1,55 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:AvaloniaApplication1.ViewModels"
+        x:Class="AvaloniaApplication1.Views.MainWindow" x:DataType="vm:MainViewModel"
+        x:CompileBindings="True" Icon="/Assets/avalonia-logo.ico"
+        Title="Растровая заставка" Width="670" Height="540" MinWidth="490" MinHeight="390"
+        WindowStartupLocation="CenterScreen" Background="#171F2C">
+  <ScrollViewer>
+    <StackPanel Margin="32" Spacing="22">
+      <Grid ColumnDefinitions="*,Auto">
+        <TextBlock Text="Растровая заставка" FontSize="26" FontWeight="SemiBold" />
+        <Button Grid.Column="1" Content="Справка · F1" Click="Help" />
+      </Grid>
+      <Border Background="#222E40" CornerRadius="12" Padding="20">
+        <StackPanel IsEnabled="{Binding Ready}" Spacing="15">
+          <TextBlock Text="Папка с изображениями" />
+          <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10">
+            <TextBox Text="{Binding Folder, Mode=TwoWay}" Watermark="Путь к папке" />
+            <Button Grid.Column="1" Content="Выбрать…" Command="{Binding BrowseCommand}" />
+          </Grid>
+          <Grid ColumnDefinitions="*,*" ColumnSpacing="14">
+            <StackPanel Spacing="5">
+              <TextBlock Text="Интервал автосмены, сек." />
+              <TextBox Text="{Binding Interval, Mode=TwoWay}" AutomationProperties.Name="Интервал" />
+            </StackPanel>
+            <StackPanel Grid.Column="1" Spacing="5">
+              <TextBlock Text="Переход" />
+              <ComboBox HorizontalAlignment="Stretch" ItemsSource="{Binding Effects}"
+                        SelectedIndex="{Binding EffectIndex, Mode=TwoWay}" />
+            </StackPanel>
+          </Grid>
+          <Grid ColumnDefinitions="*,*" ColumnSpacing="14">
+            <StackPanel Spacing="5">
+              <TextBlock Text="Порядок картинок" />
+              <ComboBox HorizontalAlignment="Stretch" ItemsSource="{Binding ImageOrders}"
+                        SelectedIndex="{Binding OrderIndex, Mode=TwoWay}" />
+            </StackPanel>
+            <StackPanel Grid.Column="1" Spacing="4">
+              <CheckBox Content="Автосмена" IsChecked="{Binding AutoAdvance, Mode=TwoWay}" />
+              <CheckBox Content="Зацикливание" IsChecked="{Binding LoopPlayback, Mode=TwoWay}" />
+            </StackPanel>
+          </Grid>
+          <Grid ColumnDefinitions="*,Auto">
+            <StackPanel Orientation="Horizontal" Spacing="8">
+              <Button Content="Загрузить JSON" Command="{Binding LoadCommand}" />
+              <Button Content="Сохранить JSON" Command="{Binding SaveCommand}" />
+            </StackPanel>
+            <Button Grid.Column="1" Classes="accent" Content="Начать показ" Command="{Binding StartCommand}" />
+          </Grid>
+        </StackPanel>
+      </Border>
+      <TextBlock Text="{Binding Status}" TextWrapping="Wrap" Foreground="#C5D8F7" />
+    </StackPanel>
+  </ScrollViewer>
+</Window>
