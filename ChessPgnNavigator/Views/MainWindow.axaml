@@ -1,0 +1,200 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:ChessPgnNavigator.ViewModels"
+        xmlns:models="using:ChessPgnNavigator.Models"
+        x:Class="ChessPgnNavigator.Views.MainWindow"
+        x:DataType="vm:MainViewModel" x:CompileBindings="True"
+        Icon="/Assets/avalonia-logo.ico" Title="Навигатор по шахматным партиям"
+        Width="1200" Height="790" MinWidth="860" MinHeight="540"
+        WindowStartupLocation="CenterScreen"
+        Background="#EFF1ED" Foreground="#202C26" FontFamily="Segoe UI" FontSize="14">
+    <Window.Styles>
+        <Style Selector="Border.panel">
+            <Setter Property="Background" Value="White" />
+            <Setter Property="BorderBrush" Value="#DDE4DC" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="CornerRadius" Value="12" />
+        </Style>
+        <Style Selector="TextBlock.heading">
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="FontSize" Value="17" />
+        </Style>
+        <Style Selector=":is(TextBlock).muted">
+            <Setter Property="Foreground" Value="#596B61" />
+            <Setter Property="FontSize" Value="13" />
+        </Style>
+        <Style Selector="Button.open">
+            <Setter Property="Background" Value="#244E3D" />
+            <Setter Property="Foreground" Value="White" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="Padding" Value="17,9" />
+        </Style>
+        <Style Selector="Button.move">
+            <Setter Property="HorizontalAlignment" Value="Stretch" />
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="Padding" Value="8,4" />
+            <Setter Property="CornerRadius" Value="5" />
+            <Setter Property="MinHeight" Value="30" />
+            <Setter Property="MinWidth" Value="0" />
+        </Style>
+        <Style Selector="Button.move.current">
+            <Setter Property="Background" Value="#F3D179" />
+            <Setter Property="FontWeight" Value="Bold" />
+        </Style>
+        <Style Selector="TextBlock.whitePiece">
+            <Setter Property="Effect">
+                <DropShadowEffect Color="#142622" BlurRadius="4" OffsetX="0" OffsetY="0" Opacity="1" />
+            </Setter>
+        </Style>
+        <Style Selector="ListBoxItem">
+            <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+            <Setter Property="Padding" Value="10,8" />
+            <Setter Property="Margin" Value="0,0,0,4" />
+            <Setter Property="Background" Value="#F3F6F1" />
+            <Setter Property="CornerRadius" Value="7" />
+        </Style>
+    </Window.Styles>
+
+    <Grid RowDefinitions="Auto,Auto,*" Margin="20" RowSpacing="14">
+        <Border Classes="panel" Padding="16,12">
+            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="16">
+                <StackPanel Spacing="1">
+                    <TextBlock Text="Навигатор по шахматным партиям" FontSize="23" FontWeight="SemiBold" />
+                    <TextBlock Text="{Binding FileCaption}" Classes="muted" TextTrimming="CharacterEllipsis" />
+                </StackPanel>
+                <Button Grid.Column="1" Classes="open" Content="Открыть файл"
+                        Click="OpenFileClick" IsEnabled="{Binding !IsLoading}" VerticalAlignment="Center" />
+            </Grid>
+        </Border>
+
+        <ProgressBar Grid.Row="1" IsVisible="{Binding IsLoading}" IsIndeterminate="True" Height="3" />
+        <Border Grid.Row="1" IsVisible="{Binding HasError}" Background="#F8E8E4" CornerRadius="7" Padding="12,8">
+            <TextBlock Text="{Binding ErrorMessage}" TextWrapping="Wrap" Foreground="#852F25" />
+        </Border>
+
+        <Grid Grid.Row="2" ColumnDefinitions="0.9*,2.05*,1.13*" ColumnSpacing="14">
+            <Border Classes="panel" Padding="13">
+                <Grid RowDefinitions="Auto,*" RowSpacing="12">
+                    <TextBlock Text="Партии" Classes="heading" />
+                    <ListBox Grid.Row="1" ItemsSource="{Binding Games}" SelectedItem="{Binding SelectedGame, Mode=TwoWay}"
+                             Background="Transparent" BorderThickness="0" ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+                        <ListBox.ItemTemplate>
+                            <DataTemplate x:DataType="models:ChessGame">
+                                <Grid RowDefinitions="Auto,Auto,Auto" ColumnDefinitions="*,Auto" ColumnSpacing="6" RowSpacing="3">
+                                    <TextBlock Text="{Binding White}" TextTrimming="CharacterEllipsis" FontWeight="SemiBold"
+                                               ToolTip.Tip="{Binding White}" />
+                                    <TextBlock Grid.Row="1" Text="{Binding Black}" TextTrimming="CharacterEllipsis"
+                                               ToolTip.Tip="{Binding Black}" />
+                                    <TextBlock Grid.Row="2" Text="{Binding Date}" Classes="muted" TextTrimming="CharacterEllipsis" />
+                                    <TextBlock Grid.Row="2" Grid.Column="1" Text="{Binding Result}" Classes="muted" />
+                                </Grid>
+                            </DataTemplate>
+                        </ListBox.ItemTemplate>
+                    </ListBox>
+                </Grid>
+            </Border>
+
+            <Border Grid.Column="1" Classes="panel" Padding="12">
+                <Grid RowDefinitions="*,Auto,Auto" RowSpacing="10">
+                    <Viewbox Stretch="Uniform" HorizontalAlignment="Center" VerticalAlignment="Center" MaxWidth="656">
+                        <Border CornerRadius="5" ClipToBounds="True">
+                            <ItemsControl x:Name="Board" ItemsSource="{Binding Cells}" Width="480" Height="480">
+                                <ItemsControl.ItemsPanel>
+                                    <ItemsPanelTemplate>
+                                        <UniformGrid Rows="8" Columns="8" />
+                                    </ItemsPanelTemplate>
+                                </ItemsControl.ItemsPanel>
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate x:DataType="vm:BoardCell">
+                                        <Border Background="{Binding Background}">
+                                            <Grid>
+                                                <TextBlock Text="{Binding Rank}" Foreground="{Binding CoordinateColor}"
+                                                           FontWeight="Bold" FontSize="12" Margin="4,2" VerticalAlignment="Top" />
+                                                <TextBlock Text="{Binding File}" Foreground="{Binding CoordinateColor}"
+                                                           FontWeight="Bold" FontSize="12" Margin="4,2"
+                                                           HorizontalAlignment="Right" VerticalAlignment="Bottom" />
+                                                <TextBlock Text="{Binding Piece}" Foreground="{Binding PieceColor}" Classes.whitePiece="{Binding IsWhite}"
+                                                           FontFamily="Segoe UI Symbol, DejaVu Sans" FontSize="43"
+                                                           HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                            </Grid>
+                                        </Border>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </Border>
+                    </Viewbox>
+
+                    <StackPanel Grid.Row="1" Spacing="2">
+                        <SelectableTextBlock Text="{Binding StepCaption}" Classes="muted" TextAlignment="Center" />
+                        <SelectableTextBlock Text="{Binding MoveCaption}" TextAlignment="Center" FontWeight="SemiBold" />
+                        <SelectableTextBlock Text="{Binding CastlingCaption}" Classes="muted" TextAlignment="Center" TextWrapping="Wrap" />
+                        <SelectableTextBlock Text="{Binding EnPassantCaption}" Classes="muted" TextAlignment="Center" />
+                        <SelectableTextBlock Text="{Binding FenCaption}" Classes="muted" TextAlignment="Center"
+                                             FontFamily="Consolas" TextWrapping="Wrap" ToolTip.Tip="FEN текущей позиции" />
+                    </StackPanel>
+                    <StackPanel Grid.Row="2" Orientation="Horizontal" HorizontalAlignment="Center" Spacing="5">
+                        <Button Content="В начало" Command="{Binding StartCommand}" Padding="8,6" />
+                        <Button Content="Назад" Command="{Binding BackCommand}" Padding="8,6" />
+                        <Button Content="Вперёд" Command="{Binding ForwardCommand}" Padding="8,6" />
+                        <Button Content="В конец" Command="{Binding EndCommand}" Padding="8,6" />
+                    </StackPanel>
+                </Grid>
+            </Border>
+
+            <Grid Grid.Column="2" RowDefinitions="2*,3*" RowSpacing="12">
+                <Border Classes="panel" Padding="13">
+                    <Grid RowDefinitions="Auto,*" RowSpacing="10">
+                        <TextBlock Text="Сведения о партии" Classes="heading" />
+                        <ScrollViewer Grid.Row="1" HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto" AllowAutoHide="False" ClipToBounds="True">
+                            <ItemsControl ItemsSource="{Binding Tags}">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate x:DataType="vm:GameTag">
+                                        <Grid ColumnDefinitions="2*,3*" ColumnSpacing="8" Margin="0,0,10,6">
+                                            <SelectableTextBlock Text="{Binding Name}" Classes="muted" TextWrapping="Wrap" />
+                                            <SelectableTextBlock Grid.Column="1" Text="{Binding Value}" TextWrapping="Wrap"
+                                                       ToolTip.Tip="{Binding Value}" />
+                                        </Grid>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </ScrollViewer>
+                    </Grid>
+                </Border>
+
+                <Border Grid.Row="1" Classes="panel" Padding="13">
+                    <Grid RowDefinitions="Auto,Auto,*" RowSpacing="7">
+                        <TextBlock Text="Ходы" Classes="heading" />
+                        <Border Grid.Row="1" Background="#EEF2ED" Padding="3,5" CornerRadius="5">
+                            <Grid ColumnDefinitions="36,*,*" ColumnSpacing="4">
+                                <TextBlock Text="№" Classes="muted" Margin="3,0" />
+                                <TextBlock Grid.Column="1" Text="Белые" Classes="muted" Margin="6,0" />
+                                <TextBlock Grid.Column="2" Text="Чёрные" Classes="muted" Margin="6,0" />
+                            </Grid>
+                        </Border>
+                        <ScrollViewer x:Name="MoveScroll" Grid.Row="2" HorizontalScrollBarVisibility="Disabled">
+                            <ItemsControl x:Name="Moves" ItemsSource="{Binding MoveRows}">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate x:DataType="vm:MoveRow">
+                                        <Grid ColumnDefinitions="36,*,*" ColumnSpacing="4" Margin="3,0">
+                                            <TextBlock Text="{Binding Number}" Classes="muted" Margin="3,0" VerticalAlignment="Center" />
+                                            <Button Grid.Column="1" Classes="move" Classes.current="{Binding White.IsCurrent, FallbackValue=False}"
+                                                    IsVisible="{Binding White, Converter={x:Static ObjectConverters.IsNotNull}}"
+                                                    Content="{Binding White.Notation}"
+                                                    Command="{Binding $parent[Window].((vm:MainViewModel)DataContext).SelectMoveCommand}"
+                                                    CommandParameter="{Binding White}" />
+                                            <Button Grid.Column="2" Classes="move" Classes.current="{Binding Black.IsCurrent, FallbackValue=False}"
+                                                    IsVisible="{Binding Black, Converter={x:Static ObjectConverters.IsNotNull}}"
+                                                    Content="{Binding Black.Notation}"
+                                                    Command="{Binding $parent[Window].((vm:MainViewModel)DataContext).SelectMoveCommand}"
+                                                    CommandParameter="{Binding Black}" />
+                                        </Grid>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </ScrollViewer>
+                    </Grid>
+                </Border>
+            </Grid>
+        </Grid>
+    </Grid>
+</Window>
